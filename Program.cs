@@ -1,6 +1,6 @@
 using laboratorio13repaso.Components;
 using laboratorio13repaso.Services;
-using TiendaBlazor.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 

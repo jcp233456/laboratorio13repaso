@@ -1,0 +1,137 @@
+﻿@page "/productos"
+@rendermode InteractiveServer
+
+@using laboratorio13repaso.Models
+@using laboratorio13repaso.Services
+
+@inject ProductoService servicio
+
+<h3>Ingreso de Electrónicos</h3>
+
+@if (!string.IsNullOrEmpty(mensajeError))
+{
+    <div class="alert alert-danger">@mensajeError</div>
+}
+
+@if (!string.IsNullOrEmpty(mensajeExito))
+{
+    <div class="alert alert-success">@mensajeExito</div>
+}
+
+<div class="mb-2">
+    <label>Código:</label>
+    <input type="number" @bind="producto.Codigo" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Nombre:</label>
+    <input @bind="producto.Nombre" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Descripción:</label>
+    <input @bind="producto.Descripcion" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Precio Compra:</label>
+    <input type="number" @bind="producto.PrecioCompra" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Precio Venta:</label>
+    <input type="number" @bind="producto.PrecioVenta" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Garantía:</label>
+    <input type="number" @bind="producto.Timepogarantia" class="form-control" />
+</div>
+
+<div class="mb-2">
+    <label>Voltaje:</label>
+    <input type="number" @bind="producto.Voltaje" class="form-control" />
+</div>
+
+<button class="btn btn-primary" @onclick="Guardar">
+    Guardar
+</button>
+
+<hr />
+
+<h3>Productos Ingresados</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Venta</th>
+            <th>Garantía</th>
+            <th>Voltaje</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in productos)
+        {
+            <tr>
+                <td>@item.Codigo</td>
+                <td>@item.Nombre</td>
+                <td>@item.PrecioVenta</td>
+                <td>@item.Timepogarantia meses</td>
+                <td>@item.Voltaje V</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    Electronico producto = new();
+
+    List<Electronico> productos = new();
+
+    string mensajeError = "";
+    string mensajeExito = "";
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            productos = servicio.ObtenerProductos();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar productos: {ex.Message}";
+        }
+    }
+
+    void Guardar()
+    {
+        try
+        {
+            mensajeError = "";
+            mensajeExito = "";
+
+            if (producto.Codigo == 0 || string.IsNullOrEmpty(producto.Nombre))
+            {
+                mensajeError = "Por favor, complete al menos el Código y el Nombre.";
+                return;
+            }
+
+            servicio.GuardarProducto(producto);
+            mensajeExito = "Producto guardado con éxito.";
+
+            productos = servicio.ObtenerProductos();
+            producto = new Electronico();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al guardar: {ex.Message}";
+            Console.WriteLine(ex.ToString());
+        }
+        
+        StateHasChanged();
+    }
+}

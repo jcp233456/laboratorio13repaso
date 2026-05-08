@@ -2,7 +2,7 @@
 {
     public class Electronico: Producto
     {
-        public string Timepogarantia { get; set; } = string.Empty;
+        public int Timepogarantia { get; set; }
         public decimal Voltaje {  get; set; }
 
     }
